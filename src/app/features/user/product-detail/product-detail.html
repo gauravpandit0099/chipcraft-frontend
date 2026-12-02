@@ -1,0 +1,171 @@
+@if (loading()) {
+  <div class="grid grid-cols-1 gap-8 lg:grid-cols-12">
+    <div class="h-96 rounded-3xl bg-white/10 animate-pulse lg:col-span-5"></div>
+    <div class="h-96 rounded-3xl bg-white/10 animate-pulse lg:col-span-7"></div>
+  </div>
+} @else if (detail(); as d) {
+  <div class="space-y-10">
+    <!-- breadcrumb -->
+    <div class="flex items-center gap-2 text-xs theme-text-muted">
+      <a routerLink="/" class="hover:text-white">Home</a>
+      <span>/</span>
+      <a routerLink="/products" class="hover:text-white">Products</a>
+      <span>/</span>
+      <span class="theme-link font-semibold">{{ d.product.category?.name }}</span>
+    </div>
+
+    <!-- main product overview -->
+    <div class="grid grid-cols-1 gap-8 lg:grid-cols-12">
+      <!-- left: cover & gallery switcher -->
+      <div class="theme-card space-y-4 rounded-3xl border p-5 lg:col-span-5">
+        <div class="flex h-80 items-center justify-center overflow-hidden rounded-2xl border border-white/10 bg-white/5 p-4">
+          @if (activeImage()) {
+            <img [src]="activeImage()" [alt]="d.product.name" class="h-full w-full object-contain" />
+          } @else {
+            <span class="theme-text-muted text-sm">No Image</span>
+          }
+        </div>
+        <div class="flex flex-wrap gap-2.5">
+          @if (d.product.image) {
+            <button type="button" (click)="activeImage.set(storageUrl + '/' + d.product.image)"
+              class="h-16 w-16 overflow-hidden rounded-xl border border-white/20 bg-white/5 p-1 transition-all hover:border-teal-400">
+              <img [src]="storageUrl + '/' + d.product.image" class="h-full w-full object-contain" />
+            </button>
+          }
+          @for (img of d.product.gallery_images || []; track img) {
+            <button type="button" (click)="activeImage.set(storageUrl + '/' + img)"
+              class="h-16 w-16 overflow-hidden rounded-xl border border-white/20 bg-white/5 p-1 transition-all hover:border-teal-400">
+              <img [src]="storageUrl + '/' + img" class="h-full w-full object-contain" />
+            </button>
+          }
+        </div>
+      </div>
+
+      <!-- right: info, price, actions -->
+      <div class="theme-card flex flex-col justify-between rounded-3xl border p-6 sm:p-8 lg:col-span-7">
+        <div class="space-y-4">
+          <div class="flex flex-wrap items-center gap-2.5">
+            <span class="theme-icon-soft rounded-lg px-3 py-1 text-xs font-semibold">
+              {{ d.product.category?.name }} / {{ d.product.subcategory?.name }}
+            </span>
+            <span class="rounded-full px-3 py-1 text-xs font-semibold"
+              [ngClass]="d.product.in_stock ? 'bg-emerald-500/20 text-emerald-300' : 'bg-rose-500/20 text-rose-300'">
+              {{ d.product.in_stock ? 'In Stock' : 'Out of Stock' }}
+            </span>
+          </div>
+
+          <h1 class="theme-text-main font-display text-2xl font-bold leading-snug sm:text-3xl">{{ d.product.name }}</h1>
+
+          <!-- average rating badge -->
+          <div class="flex items-center gap-2 text-sm">
+            <span class="rounded-lg bg-amber-500/20 px-2.5 py-0.5 font-bold text-amber-300">
+              ★ {{ d.average_rating || '0.0' }}
+            </span>
+            <span class="theme-text-muted text-xs">({{ d.reviews_count }} customer reviews)</span>
+          </div>
+
+          <div class="border-y border-white/10 py-4">
+            <p class="theme-text-muted text-xs uppercase tracking-wider">Price</p>
+            <p class="theme-text-main font-display mt-1 text-3xl font-bold">₹{{ d.product.price | number }}</p>
+          </div>
+
+          <div>
+            <h2 class="theme-text-muted mb-1.5 text-xs font-semibold uppercase tracking-wider">About this item</h2>
+            <p class="theme-text-main text-sm leading-relaxed">{{ d.product.description || 'No description available.' }}</p>
+          </div>
+        </div>
+
+        <div class="mt-6 flex flex-wrap gap-3 pt-4 border-t border-white/10">
+          <button type="button" [disabled]="!d.product.in_stock" (click)="addToCart(d.product.name)"
+            class="theme-btn-primary flex-1 rounded-xl py-3 text-sm font-semibold shadow-lg transition-all disabled:cursor-not-allowed disabled:opacity-45">
+            {{ d.product.in_stock ? 'Add to Cart' : 'Currently Out of Stock' }}
+          </button>
+          <button type="button" (click)="addToWishlist(d.product.name)"
+            class="rounded-xl border border-white/20 bg-white/5 px-6 py-3 text-sm font-semibold theme-text-main transition-all hover:bg-white/10">
+            ♥ Wishlist
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- specifications section -->
+    @if (d.product.specifications?.length) {
+      <section class="theme-card rounded-3xl border p-6 sm:p-8">
+        <h2 class="theme-text-main font-display text-xl font-bold mb-4">Technical Specifications</h2>
+        <div class="overflow-hidden rounded-2xl border border-white/10">
+          <table class="w-full text-left text-sm">
+            <tbody class="divide-y divide-white/10">
+              @for (spec of d.product.specifications; track $index) {
+                <tr class="hover:bg-white/5">
+                  <th class="w-1/3 bg-white/5 px-5 py-3 text-xs font-semibold uppercase tracking-wider theme-text-muted">
+                    {{ spec.key }}
+                  </th>
+                  <td class="px-5 py-3 theme-text-main">{{ spec.value }}</td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      </section>
+    }
+
+    <!-- ratings & reviews section -->
+    <section class="grid grid-cols-1 gap-8 lg:grid-cols-12">
+      <!-- write a review -->
+      <div class="theme-card rounded-3xl border p-6 lg:col-span-5">
+        <h2 class="theme-text-main font-display text-lg font-bold">Customer Reviews</h2>
+        <p class="theme-text-muted mt-1 text-xs">Share your experience with this gadget</p>
+
+        <div class="mt-5 space-y-4">
+          <div>
+            <label class="theme-text-muted mb-1.5 block text-xs font-semibold uppercase">Your Rating</label>
+            <div class="flex items-center gap-1.5">
+              @for (star of [1, 2, 3, 4, 5]; track star) {
+                <button type="button" (click)="rating = star"
+                  [ngClass]="star <= rating ? 'text-amber-400 scale-110' : 'text-slate-600'"
+                  class="text-2xl transition-transform hover:scale-125">
+                  ★
+                </button>
+              }
+            </div>
+          </div>
+          <div>
+            <label class="theme-text-muted mb-1.5 block text-xs font-semibold uppercase">Review</label>
+            <textarea [(ngModel)]="comment" rows="3" placeholder="What did you like or dislike?"
+              class="theme-input theme-text-main w-full rounded-xl border border-white/15 bg-white/5 px-4 py-2.5 text-sm outline-none"></textarea>
+          </div>
+          <button type="button" [disabled]="submittingReview()" (click)="submitReview()"
+            class="theme-btn-primary w-full rounded-xl py-2.5 text-sm font-semibold transition-all disabled:opacity-60">
+            {{ submittingReview() ? 'Submitting...' : 'Submit Review' }}
+          </button>
+        </div>
+      </div>
+
+      <!-- review list -->
+      <div class="theme-card rounded-3xl border p-6 lg:col-span-7">
+        <div class="flex items-center justify-between mb-4">
+          <h3 class="theme-text-main font-display text-base font-bold">All Reviews ({{ d.reviews_count }})</h3>
+          <span class="text-xs font-semibold text-amber-300">★ {{ d.average_rating || '0.0' }} out of 5</span>
+        </div>
+        <div class="space-y-3.5">
+          @for (rev of d.product.reviews; track rev.id) {
+            <div class="rounded-2xl border border-white/10 bg-white/5 p-4">
+              <div class="flex items-center justify-between">
+                <div class="flex items-center gap-2.5">
+                  <span class="theme-icon-soft flex h-8 w-8 items-center justify-center rounded-full text-xs font-bold">
+                    {{ (rev.user?.name || 'U').slice(0, 1).toUpperCase() }}
+                  </span>
+                  <span class="theme-text-main text-sm font-semibold">{{ rev.user?.name || 'Customer' }}</span>
+                </div>
+                <span class="text-xs font-bold text-amber-400">{{ '★'.repeat(rev.rating) }}</span>
+              </div>
+              <p class="theme-text-muted mt-2.5 text-sm leading-relaxed">{{ rev.comment }}</p>
+            </div>
+          } @empty {
+            <p class="py-8 text-center text-sm theme-text-muted">No reviews yet. Be the first to review this product!</p>
+          }
+        </div>
+      </div>
+    </section>
+  </div>
+}

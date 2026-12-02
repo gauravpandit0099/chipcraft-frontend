@@ -6,7 +6,7 @@ import { environment } from '../../../environments/environment';
 import { ApiResponse } from '../models/auth.model';
 import { PaginatedResponse } from '../models/category.model';
 import { Product } from '../models/product.model';
-import { UserHomeData } from '../models/user-home.model';
+import { ProductDetailData, ProductReviewItem, UserHomeData } from '../models/user-home.model';
 import { ToasterService } from './toaster';
 
 @Injectable({ providedIn: 'root' })
@@ -45,6 +45,36 @@ export class UserHomeService {
       );
     } catch (err) {
       this.toaster.error('Unexpected product load error');
+      return throwError(() => err);
+    }
+  }
+
+  /* fetch single product detail with reviews */
+  getProductDetail(id: number): Observable<ApiResponse<ProductDetailData>> {
+    try {
+      return this.http.get<ApiResponse<ProductDetailData>>(`${this.apiUrl}/products-details/${id}`).pipe(
+        catchError((err: HttpErrorResponse) => {
+          this.toaster.error(err.error?.message || 'Failed to load product');
+          return throwError(() => err);
+        })
+      );
+    } catch (err) {
+      this.toaster.error('Unexpected error');
+      return throwError(() => err);
+    }
+  }
+
+  /* submit customer rating and review */
+  submitReview(productId: number, payload: { rating: number; comment: string }): Observable<ApiResponse<ProductReviewItem>> {
+    try {
+      return this.http.post<ApiResponse<ProductReviewItem>>(`${environment.apiUrl}/user/products-reviews/${productId}`, payload).pipe(
+        catchError((err: HttpErrorResponse) => {
+          this.toaster.error(err.error?.message || 'Failed to submit review');
+          return throwError(() => err);
+        })
+      );
+    } catch (err) {
+      this.toaster.error('Unexpected error');
       return throwError(() => err);
     }
   }

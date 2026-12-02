@@ -29,3 +29,18 @@ export interface UserHomeData {
   featured_products: Product[];
   category_sections: CategoryProductSection[];
 }
+
+/* product review item */
+export interface ProductReviewItem {
+  id: number;
+  rating: number;
+  comment: string;
+  created_at: string;
+  user?: { id: number; name: string };
+}
+/* full product detail payload */
+export interface ProductDetailData {
+  product: Product & { reviews: ProductReviewItem[] };
+  average_rating: number;
+  reviews_count: number;
+}

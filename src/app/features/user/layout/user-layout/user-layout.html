@@ -27,9 +27,9 @@
       <!-- wide centered search bar -->
       <div class="hidden flex-1 max-w-2xl md:flex">
         <div class="relative flex w-full overflow-hidden rounded-xl border border-white/15 bg-white/10 shadow-sm backdrop-blur-md">
-          <input type="text" placeholder="Search for mobiles, audio, laptops and more..."
+          <input type="text" [(ngModel)]="searchText" (keyup.enter)="onSearch()" placeholder="Search for mobiles, audio, laptops and more..."
             class="w-full bg-transparent px-4 py-2.5 text-sm text-white placeholder-slate-300 outline-none" />
-          <button type="button" class="theme-btn-primary px-5 text-sm font-semibold transition-all">
+          <button type="button" (click)="onSearch()" class="theme-btn-primary px-5 text-sm font-semibold transition-all">
             Search
           </button>
         </div>
@@ -159,13 +159,10 @@
 
     <!-- horizontal category strip -->
     <div class="border-t border-white/10 bg-black/15">
-      <div
-        class="mx-auto flex max-w-7xl items-center gap-6 overflow-x-auto px-4 py-2 text-xs font-medium text-white/80 sm:px-6"
-      >
-        @for (cat of categories; track cat) {
-          <a routerLink="/" class="whitespace-nowrap transition-colors hover:text-white">{{
-            cat
-          }}</a>
+      <div class="mx-auto flex max-w-7xl items-center gap-6 overflow-x-auto px-4 py-2 text-xs font-medium text-white/80 sm:px-6">
+        <a routerLink="/products" class="whitespace-nowrap transition-colors hover:text-white">All Products</a>
+        @for (cat of ['audio', 'wearables', 'laptops', 'accessories', 'mobiles']; track cat) {
+          <a routerLink="/products" [queryParams]="{ category: cat }" class="whitespace-nowrap capitalize transition-colors hover:text-white">{{ cat }}</a>
         }
       </div>
     </div>

@@ -14,6 +14,7 @@ import { SubcategoryListComponent } from './features/admin/subcategory/subcatego
 import { ProductListComponent } from './features/admin/product/product-list/product-list';
 import { ProductFormComponent } from './features/admin/product/product-form/product-form';
 import { UserProductListComponent } from './features/user/product-list/product-list';
+import { ProductDetailComponent } from './features/user/product-detail/product-detail';
 
 /* application routes with role guards */
 export const routes: Routes = [
@@ -27,6 +28,8 @@ export const routes: Routes = [
       { path: 'wishlist', component: HomeComponent, canActivate: [userGuard] },
       { path: 'cart', component: HomeComponent, canActivate: [userGuard] },
       { path: 'products', component: UserProductListComponent },
+      { path: 'products', component: UserProductListComponent },
+      { path: 'products/:id', component: ProductDetailComponent },
     ],
   },
   { path: 'login', component: Login, canActivate: [guestGuard] },

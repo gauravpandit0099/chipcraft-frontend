@@ -66,13 +66,16 @@
                 <span class="theme-icon-soft rounded-lg px-2.5 py-0.5 text-[11px] font-semibold">{{ item.category?.name }}</span>
                 <button type="button" (click)="quickAddToWishlist(item.name)" class="text-slate-400 transition-colors hover:text-rose-400">♥</button>
               </div>
-              <div class="flex h-36 items-center justify-center overflow-hidden rounded-xl bg-white/5 border border-white/10 p-2 mb-3">
-                @if (item.image) {
-                  <img [src]="storageUrl + '/' + item.image" [alt]="item.name" class="h-full w-full object-contain transition-transform duration-300 group-hover:scale-105" />
-                } @else {
-                  <span class="theme-text-muted text-xs">No Image</span>
-                }
-              </div>
+              <a [routerLink]="['/products', item.id]" class="block">
+                <div class="flex h-36 items-center justify-center overflow-hidden rounded-xl bg-white/5 border border-white/10 p-2 mb-3">
+                  @if (item.image) {
+                    <img [src]="storageUrl + '/' + item.image" [alt]="item.name" class="h-full w-full object-contain transition-transform duration-300 group-hover:scale-105" />
+                  } @else {
+                    <span class="theme-text-muted text-xs">No Image</span>
+                  }
+                </div>
+                <h3 class="theme-text-main font-display text-sm font-bold hover:text-teal-300 transition-colors" [title]="item.name">{{ truncateName(item.name) }}</h3>
+              </a>
               <h3 class="theme-text-main font-display text-sm font-bold" [title]="item.name">{{ truncateName(item.name) }}</h3>
               <p class="mt-1 text-xs font-semibold" [ngClass]="item.in_stock ? 'text-emerald-400' : 'text-rose-400'">
                 {{ item.in_stock ? 'In Stock' : 'Out of Stock' }}
@@ -105,13 +108,16 @@
                   <span class="theme-icon-soft rounded-lg px-2.5 py-0.5 text-[11px] font-semibold">{{ section.title }}</span>
                   <button type="button" (click)="quickAddToWishlist(item.name)" class="text-slate-400 transition-colors hover:text-rose-400">♥</button>
                 </div>
-                <div class="flex h-32 items-center justify-center overflow-hidden rounded-xl bg-white/5 border border-white/10 p-2 mb-3">
-                  @if (item.image) {
-                    <img [src]="storageUrl + '/' + item.image" [alt]="item.name" class="h-full w-full object-contain transition-transform duration-300 group-hover:scale-105" />
-                  } @else {
-                    <span class="theme-text-muted text-xs">No Image</span>
-                  }
-                </div>
+                <a [routerLink]="['/products', item.id]" class="block">
+                  <div class="flex h-36 items-center justify-center overflow-hidden rounded-xl bg-white/5 border border-white/10 p-2 mb-3">
+                    @if (item.image) {
+                      <img [src]="storageUrl + '/' + item.image" [alt]="item.name" class="h-full w-full object-contain transition-transform duration-300 group-hover:scale-105" />
+                    } @else {
+                      <span class="theme-text-muted text-xs">No Image</span>
+                    }
+                  </div>
+                  <h3 class="theme-text-main font-display text-sm font-bold hover:text-teal-300 transition-colors" [title]="item.name">{{ truncateName(item.name) }}</h3>
+                </a>
                 <h3 class="theme-text-main font-display text-sm font-bold" [title]="item.name">{{ truncateName(item.name) }}</h3>
                 <p class="mt-1 text-xs font-semibold" [ngClass]="item.in_stock ? 'text-emerald-400' : 'text-rose-400'">
                   {{ item.in_stock ? 'In Stock' : 'Out of Stock' }}
