@@ -29,6 +29,8 @@ export class ProductDetailComponent implements OnInit {
   rating = 5;
   comment = '';
   submittingReview = signal(false);
+  zoomActive = signal(false);
+  zoomOrigin = signal('50% 50%');
 
   /* load product details by route id */
   ngOnInit(): void {
@@ -96,5 +98,21 @@ export class ProductDetailComponent implements OnInit {
   /* quick wishlist feedback */
   addToWishlist(name: string): void {
     this.toaster.info(`${name} saved to wishlist`);
+  }
+
+  /* update zoom origin from cursor position */
+  onImageMove(event: MouseEvent): void {
+    const target = event.currentTarget as HTMLElement;
+    const rect = target.getBoundingClientRect();
+    const x = ((event.clientX - rect.left) / rect.width) * 100;
+    const y = ((event.clientY - rect.top) / rect.height) * 100;
+    this.zoomOrigin.set(`${x.toFixed(1)}% ${y.toFixed(1)}%`);
+    this.zoomActive.set(true);
+  }
+
+  /* reset zoom when cursor leaves */
+  onImageLeave(): void {
+    this.zoomActive.set(false);
+    this.zoomOrigin.set('50% 50%');
   }
 }

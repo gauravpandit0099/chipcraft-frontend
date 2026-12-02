@@ -18,9 +18,13 @@
     <div class="grid grid-cols-1 gap-8 lg:grid-cols-12">
       <!-- left: cover & gallery switcher -->
       <div class="theme-card space-y-4 rounded-3xl border p-5 lg:col-span-5">
-        <div class="flex h-80 items-center justify-center overflow-hidden rounded-2xl border border-white/10 bg-white/5 p-4">
+        <div (mousemove)="onImageMove($event)" (mouseleave)="onImageLeave()"
+          class="relative flex h-80 items-center justify-center overflow-hidden rounded-2xl border border-white/10 bg-white/5 p-4 cursor-zoom-in">
           @if (activeImage()) {
-            <img [src]="activeImage()" [alt]="d.product.name" class="h-full w-full object-contain" />
+            <img [src]="activeImage()" [alt]="d.product.name"
+              [style.transform]="zoomActive() ? 'scale(2.2)' : 'scale(1)'"
+              [style.transform-origin]="zoomOrigin()"
+              class="h-full w-full object-contain transition-transform duration-150 ease-out" />
           } @else {
             <span class="theme-text-muted text-sm">No Image</span>
           }
